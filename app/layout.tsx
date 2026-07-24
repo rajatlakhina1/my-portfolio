@@ -41,7 +41,11 @@ export const metadata: Metadata = {
     locale: "en_US",
     type: "website",
   },
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg", apple: "/apple-touch-icon.svg" },
+  icons: {
+    icon: { url: "/favicon.svg?v=2", type: "image/svg+xml" },
+    shortcut: "/favicon.svg?v=2",
+    apple: "/apple-touch-icon.svg?v=2",
+  },
   manifest: "/manifest.json",
   twitter: {
     card: "summary_large_image",
