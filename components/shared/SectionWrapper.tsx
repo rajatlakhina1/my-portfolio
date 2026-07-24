@@ -1,8 +1,9 @@
 // components/shared/SectionWrapper.tsx
 "use client";
 import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useHydratedReducedMotion } from "@/components/hooks/useHydratedReducedMotion";
 
 interface SectionWrapperProps {
   children: ReactNode;
@@ -11,7 +12,7 @@ interface SectionWrapperProps {
 }
 
 const SectionWrapper = ({ children, className, id }: SectionWrapperProps) => {
-  const reduced = useReducedMotion();
+  const reduced = useHydratedReducedMotion();
 
   return (
     <motion.section
@@ -20,7 +21,7 @@ const SectionWrapper = ({ children, className, id }: SectionWrapperProps) => {
       initial={reduced ? false : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as const }}
     >
       {children}
     </motion.section>

@@ -1,11 +1,11 @@
 // components/shared/SocialLinks.tsx
 import { CONTACT_DETAILS } from "@/constants";
-import { Mail, Linkedin, Phone } from "lucide-react";
+import { Link2, Mail, Phone } from "lucide-react";
 import { MediumIcon } from "@/components/icons";
 import { Button } from "../ui/button";
 
 const links = [
-    { href: CONTACT_DETAILS.linkedin,           icon: <Linkedin className="h-5 w-5" />,   label: "LinkedIn" },
+    { href: CONTACT_DETAILS.linkedin,           icon: <Link2 className="h-5 w-5" />,      label: "LinkedIn" },
     { href: CONTACT_DETAILS.medium,             icon: <MediumIcon className="h-5 w-5" />, label: "Medium"   },
     { href: `mailto:${CONTACT_DETAILS.email}`,  icon: <Mail className="h-5 w-5" />,       label: "Email"    },
     { href: `tel:${CONTACT_DETAILS.phone}`,     icon: <Phone className="h-5 w-5" />,      label: "Phone"    },

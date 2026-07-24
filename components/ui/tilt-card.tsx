@@ -1,7 +1,7 @@
 "use client";
 import { useRef, MouseEvent, ReactNode, CSSProperties } from "react";
-import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useHydratedReducedMotion } from "@/components/hooks/useHydratedReducedMotion";
 
 interface TiltCardProps {
   children: ReactNode;
@@ -11,7 +11,7 @@ interface TiltCardProps {
 }
 
 export function TiltCard({ children, className, intensity = 10, style }: TiltCardProps) {
-  const reduced = useReducedMotion();
+  const reduced = useHydratedReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
 
   const onMove = (e: MouseEvent<HTMLDivElement>) => {

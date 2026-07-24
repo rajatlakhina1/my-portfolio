@@ -1,7 +1,7 @@
 // components/ui/glitch-text.tsx
 "use client";
 import { cn } from "@/lib/utils";
-import { useReducedMotion } from "framer-motion";
+import { useHydratedReducedMotion } from "@/components/hooks/useHydratedReducedMotion";
 
 interface GlitchTextProps {
   text: string;
@@ -9,7 +9,7 @@ interface GlitchTextProps {
 }
 
 export function GlitchText({ text, className }: GlitchTextProps) {
-  const reduced = useReducedMotion();
+  const reduced = useHydratedReducedMotion();
 
   if (reduced) {
     return <span className={className}>{text}</span>;

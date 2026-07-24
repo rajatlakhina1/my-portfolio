@@ -1,12 +1,5 @@
-// app/(main)/experience/page.tsx
-import ExperienceSection from "@/components/sections/ExperienceSection";
-import { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = {
-    title: "Experience",
-    description: "Review Rajat Lakhina's career journey, detailing roles at ThoughtWorks, DTC Infotech, and Mobile Programming LLC.",
-};
-
-export default function ExperiencePage() {
-    return <ExperienceSection />;
+export default function ExperienceWaypoint() {
+  permanentRedirect("/#experience");
 }

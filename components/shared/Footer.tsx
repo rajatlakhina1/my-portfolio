@@ -1,41 +1,31 @@
-// components/shared/Footer.tsx
+import Link from "next/link";
 import { SITE_NAME } from "@/constants";
 import SocialLinks from "./SocialLinks";
 
-const Footer = () => (
-  <footer className="relative mt-24 border-t border-primary/15">
-    {/* Top glow line */}
-    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-
-    <div className="container mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="flex flex-col items-center justify-between gap-5 md:flex-row">
-        <div className="flex flex-col items-center gap-1.5 md:items-start">
-          <span className="font-serif text-xl font-bold italic text-gradient">{SITE_NAME}</span>
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-            <span className="font-mono-accent text-[10px] text-muted-foreground tracking-widest">
-              {new Date().getFullYear()} · Built with Next.js
-            </span>
-          </div>
+export default function Footer() {
+  return (
+    <footer className="relative z-10 border-t border-white/[0.07] px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-6 md:flex-row">
+        <div className="text-center md:text-left">
+          <p className="text-sm font-semibold text-foreground">{SITE_NAME}</p>
+          <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.22em] text-muted-foreground/55">
+            © {new Date().getFullYear()} · The studio stays curious
+          </p>
         </div>
-
-        {/* Status indicators */}
-        <div className="hidden md:flex items-center gap-4 font-mono-accent text-[9px] text-muted-foreground tracking-widest uppercase">
-          <span className="flex items-center gap-1.5">
-            <span className="h-1 w-1 rounded-full bg-primary" />
-            Performance: A+
+        <div className="flex items-center gap-4 font-mono text-[8px] uppercase tracking-[0.2em] text-muted-foreground/55">
+          <span className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+            Open to conversations
           </span>
-          <span className="text-primary/20">|</span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-1 w-1 rounded-full bg-secondary" />
-            Accessibility: A
-          </span>
+          <Link
+            href="/resources"
+            className="border-l border-white/10 pl-4 transition-colors hover:text-primary"
+          >
+            Reading list
+          </Link>
         </div>
-
         <SocialLinks />
       </div>
-    </div>
-  </footer>
-);
-
-export default Footer;
+    </footer>
+  );
+}

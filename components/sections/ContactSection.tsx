@@ -1,304 +1,329 @@
 "use client";
+
 import { useState } from "react";
-import { CONTACT_DETAILS } from "@/constants";
-import SectionWrapper from "../shared/SectionWrapper";
-import { Mail, MapPin, Phone, Linkedin, Send, Radio, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import type { ElementType, FormEvent } from "react";
+import { motion } from "framer-motion";
+import {
+  AlertCircle,
+  ArrowUpRight,
+  CheckCircle,
+  Link2,
+  Loader2,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+} from "lucide-react";
 import { MediumIcon, WhatsAppIcon } from "@/components/icons";
-import { motion, useReducedMotion } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { useHydratedReducedMotion } from "@/components/hooks/useHydratedReducedMotion";
+import { CONTACT_DETAILS } from "@/constants";
 
-const contactLinks = [
-  { icon: Mail,       label: "Email",    value: CONTACT_DETAILS.email,    href: `mailto:${CONTACT_DETAILS.email}`,  color: "hsl(186 100% 50%)" },
-  { icon: Phone,      label: "Phone",    value: CONTACT_DETAILS.phone,    href: `tel:${CONTACT_DETAILS.phone}`,     color: "hsl(275 100% 60%)" },
-  { icon: MapPin,     label: "Location", value: CONTACT_DETAILS.location,                                            color: "hsl(335 100% 55%)" },
-  { icon: Linkedin,   label: "LinkedIn", value: "LinkedIn Profile",        href: CONTACT_DETAILS.linkedin,          color: "hsl(186 100% 50%)" },
-  { icon: MediumIcon, label: "Medium",   value: "Medium Blog",            href: CONTACT_DETAILS.medium,            color: "hsl(275 100% 60%)" },
-];
+interface ContactLink {
+  icon: ElementType;
+  label: string;
+  value: string;
+  href?: string;
+}
 
-const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } };
-const fadeUp = {
-  hidden: { opacity: 0, y: 20, filter: "blur(4px)" },
-  show:   { opacity: 1, y: 0,  filter: "blur(0px)", transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
-};
+const CONTACT_LINKS: readonly ContactLink[] = [
+  {
+    icon: Mail,
+    label: "Email",
+    value: CONTACT_DETAILS.email,
+    href: `mailto:${CONTACT_DETAILS.email}`,
+  },
+  {
+    icon: Phone,
+    label: "Phone",
+    value: CONTACT_DETAILS.phone,
+    href: `tel:${CONTACT_DETAILS.phone}`,
+  },
+  {
+    icon: MapPin,
+    label: "Location",
+    value: CONTACT_DETAILS.location,
+  },
+  {
+    icon: Link2,
+    label: "LinkedIn",
+    value: "View profile",
+    href: CONTACT_DETAILS.linkedin,
+  },
+  {
+    icon: MediumIcon,
+    label: "Medium",
+    value: "Read articles",
+    href: CONTACT_DETAILS.medium,
+  },
+] as const;
+
+const FIELD_CLASS =
+  "min-h-12 rounded-xl border border-[#172034]/12 bg-white/65 px-4 py-3 text-sm text-[#172034] outline-none transition-colors placeholder:text-[#263249]/38 focus:border-[#c95520]/55 focus:bg-white";
 
 export default function ContactSection() {
-  const reduced = useReducedMotion();
-  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
-  const [status, setStatus] = useState<"idle"|"loading"|"success"|"error">("idle");
+  const shouldReduce = useHydratedReducedMotion();
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+    website: "",
+  });
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
     setStatus("loading");
     try {
-      const res = await fetch("/api/contact", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      setStatus(res.ok ? "success" : "error");
+      setStatus(response.ok ? "success" : "error");
     } catch {
       setStatus("error");
     }
   }
 
   return (
-    <SectionWrapper id="contact">
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-        {/* ── Section Header ── */}
-        <motion.div className="mb-14 flex flex-col items-center gap-3"
-          initial={reduced ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}
+    <section
+      id="contact"
+      aria-labelledby="contact-page-title"
+      className="relative min-h-screen overflow-hidden bg-[#efe2c8] px-4 pb-28 pt-36 text-[#172034] sm:px-6 lg:px-8"
+    >
+      <div
+        className="absolute -right-40 top-16 h-[36rem] w-[36rem] rounded-full bg-orange-300/25 blur-[110px]"
+        aria-hidden="true"
+      />
+      <div className="relative mx-auto max-w-[1280px]">
+        <motion.header
+          initial={shouldReduce ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="max-w-4xl"
         >
-          <div className="relative flex items-center gap-2 border border-primary/30 bg-primary/8 px-4 py-1.5"
-            style={{ clipPath: "polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))" }}
+          <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.28em] text-[#a64d1f]">
+            Contact · A thoughtful hello is enough
+          </p>
+          <h1
+            id="contact-page-title"
+            className="mt-6 text-balance text-5xl font-semibold leading-[0.92] tracking-[-0.06em] sm:text-7xl"
           >
-            <span className="absolute top-0 left-0 w-2 h-2 border-t border-l border-primary" />
-            <Radio className="h-3 w-3 text-primary" />
-            <span className="font-mono-accent text-[10px] text-primary uppercase tracking-[0.3em]">06 / contact.init</span>
-          </div>
-          <h2 className="text-center text-4xl font-extrabold tracking-tight sm:text-5xl">
-            Get In <span className="text-gradient font-serif italic">Touch</span>
-          </h2>
-          <div className="flex items-center gap-3">
-            <div className="h-px w-16 bg-gradient-to-r from-transparent to-primary/50" />
-            <span className="text-primary/30 text-xs">◆</span>
-            <div className="h-px w-16 bg-gradient-to-l from-transparent to-primary/50" />
-          </div>
-        </motion.div>
+            Tell me what you&apos;re{" "}
+            <span className="font-serif italic text-[#c95520]">building.</span>
+          </h1>
+          <p className="mt-6 max-w-2xl text-pretty text-base leading-8 text-[#263249]/68 sm:text-lg">
+            Mobile architecture, AI-enabled product work, engineering
+            leadership, or simply a useful conversation—I&apos;ll get back to
+            you within 48 hours.
+          </p>
+        </motion.header>
 
-        {/* ── Two-column layout ── */}
-        <div className="grid gap-12 lg:grid-cols-2">
-
-          {/* ── LEFT: Contact info ── */}
-          <div className="flex flex-col gap-6">
-            {/* Transmission terminal */}
-            <motion.div
-              className="relative border border-primary/20 bg-card/50 backdrop-blur-xl overflow-hidden"
-              style={{ clipPath: "polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))" }}
-              initial={reduced ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}
-            >
-              <div className="flex items-center gap-2 border-b border-primary/10 bg-primary/5 px-4 py-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                <span className="font-mono-accent text-[9px] text-primary/60 tracking-widest">TRANSMISSION OPEN · SECURE CHANNEL</span>
-                <Send className="ml-auto h-3 w-3 text-primary/40" />
-              </div>
-              <p className="px-5 py-4 font-mono-accent text-[11px] leading-relaxed text-muted-foreground">
-                <span className="text-primary">{">"}</span>{" "}
-                Open to new opportunities, collaborations, and conversations about mobile technology. Response time: &lt; 24h
-              </p>
-            </motion.div>
-
-            {/* Contact rows */}
-            <motion.div className="space-y-2.5"
-              variants={reduced ? undefined : stagger}
-              initial={reduced ? false : "hidden"}
-              whileInView="show" viewport={{ once: true }}
-            >
-              {contactLinks.map((item) => (
-                <motion.div key={item.label} variants={reduced ? undefined : fadeUp}>
-                  {item.href ? (
-                    <a href={item.href}
-                      {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="group flex items-center gap-4 border bg-card/60 backdrop-blur-sm p-4 transition-all duration-300 overflow-hidden relative"
-                      style={{
-                        borderColor: item.color + "25",
-                        clipPath: "polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))",
-                      }}
-                    >
-                      <ContactRow item={item} />
-                    </a>
-                  ) : (
-                    <div className="group flex items-center gap-4 border bg-card/60 backdrop-blur-sm p-4 transition-all duration-300 overflow-hidden relative cursor-default"
-                      style={{
-                        borderColor: item.color + "25",
-                        clipPath: "polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))",
-                      }}
-                    >
-                      <ContactRow item={item} />
-                    </div>
-                  )}
-                </motion.div>
-              ))}
-            </motion.div>
-
-            {/* WhatsApp CTA */}
-            <motion.a
-              href={CONTACT_DETAILS.whatsapp} target="_blank" rel="noopener noreferrer"
-              className="mt-2 flex w-full items-center justify-center gap-3 border-2 py-4 font-mono-accent text-sm font-bold uppercase tracking-widest transition-all duration-300 relative overflow-hidden group"
-              style={{
-                borderColor: "hsl(142 72% 36% / 0.6)",
-                color: "hsl(142 72% 50%)",
-                clipPath: "polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))",
-                background: "hsl(142 72% 36% / 0.08)",
-              }}
-              initial={reduced ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: 0.4 }}
-              whileHover={reduced ? undefined : { scale: 1.01 }}
-              whileTap={reduced ? undefined : { scale: 0.98 }}
-            >
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                style={{ background: "hsl(142 72% 36% / 0.12)" }} />
-              <span className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 z-10" style={{ borderColor: "hsl(142 72% 50%)" }} />
-              <span className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 z-10" style={{ borderColor: "hsl(142 72% 50%)" }} />
-              <WhatsAppIcon className="relative h-5 w-5" />
-              <span className="relative">Chat on WhatsApp</span>
-              <span className="relative font-mono-accent text-[10px] opacity-60">&middot; instant connect</span>
-            </motion.a>
-          </div>
-
-          {/* ── RIGHT: Contact Form ── */}
-          <motion.div
-            className="flex flex-col"
-            initial={reduced ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.15 }}
+        <div className="mt-14 grid gap-8 lg:grid-cols-[0.78fr_1.22fr]">
+          <motion.aside
+            initial={shouldReduce ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: shouldReduce ? 0 : 0.08 }}
+            aria-label="Direct contact options"
+            className="space-y-3"
           >
-            {/* Form header */}
-            <div className="mb-6 flex items-center gap-2">
-              <div className="h-px w-6 bg-primary/60" />
-              <span className="font-mono-accent text-[9px] tracking-[0.3em] text-primary/50 uppercase">Send a message</span>
-              <div className="h-px flex-1 bg-primary/10" />
-            </div>
+            {CONTACT_LINKS.map((item) => {
+              const Icon = item.icon;
+              const content = (
+                <>
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#172034] text-[#f1d7a6]">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-mono text-[8px] uppercase tracking-[0.18em] text-[#a64d1f]">
+                      {item.label}
+                    </span>
+                    <span className="mt-1 block truncate text-sm font-semibold">
+                      {item.value}
+                    </span>
+                  </span>
+                  {item.href && <ArrowUpRight className="h-4 w-4 opacity-45" />}
+                </>
+              );
 
-            {/* Form panel */}
-            <div
-              className="flex-1 border border-primary/15 bg-card/40 backdrop-blur-xl p-6 sm:p-8"
-              style={{ clipPath: "polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))" }}
-            >
-              <span className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-primary/40" />
-              <span className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-primary/20" />
-
-              {status === "success" ? (
-                <div className="flex h-full items-center justify-center">
-                  <div className="flex flex-col items-center gap-4 text-center py-12">
-                    <div className="flex h-14 w-14 items-center justify-center border border-primary/30 bg-primary/10"
-                      style={{ clipPath: "polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))" }}>
-                      <CheckCircle className="h-6 w-6 text-primary" />
-                    </div>
-                    <div>
-                      <p className="font-mono-accent text-[11px] uppercase tracking-wider text-primary font-semibold">Message sent</p>
-                      <p className="mt-1 text-sm text-muted-foreground">Thanks &mdash; I&apos;ll get back to you within 48 hours.</p>
-                    </div>
-                  </div>
-                </div>
+              return item.href ? (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  {...(item.href.startsWith("http")
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
+                  className="flex items-center gap-4 rounded-2xl border border-[#172034]/10 bg-[#fffaf0]/68 p-4 transition-all hover:-translate-y-0.5 hover:bg-[#fffaf0]"
+                >
+                  {content}
+                </a>
               ) : (
-                <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-mono-accent text-[9px] uppercase tracking-widest text-muted-foreground/60">Name *</label>
-                      <input
-                        required
-                        value={form.name}
-                        onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                        className={cn(
-                          "border bg-background/60 px-3 py-2.5 font-mono-accent text-[11px] text-foreground",
-                          "placeholder:text-muted-foreground/40 focus:outline-none transition-colors",
-                          "border-white/10 focus:border-primary/50 dark:border-white/10",
-                        )}
-                        style={{ clipPath: "polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))" }}
-                        placeholder="Your name"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-mono-accent text-[9px] uppercase tracking-widest text-muted-foreground/60">Email *</label>
-                      <input
-                        required
-                        type="email"
-                        value={form.email}
-                        onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
-                        className={cn(
-                          "border bg-background/60 px-3 py-2.5 font-mono-accent text-[11px] text-foreground",
-                          "placeholder:text-muted-foreground/40 focus:outline-none transition-colors",
-                          "border-white/10 focus:border-primary/50 dark:border-white/10",
-                        )}
-                        style={{ clipPath: "polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))" }}
-                        placeholder="you@company.com"
-                      />
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-mono-accent text-[9px] uppercase tracking-widest text-muted-foreground/60">Subject</label>
-                    <input
-                      value={form.subject}
-                      onChange={e => setForm(f => ({ ...f, subject: e.target.value }))}
-                      className={cn(
-                        "border bg-background/60 px-3 py-2.5 font-mono-accent text-[11px] text-foreground",
-                        "placeholder:text-muted-foreground/40 focus:outline-none transition-colors",
-                        "border-white/10 focus:border-primary/50 dark:border-white/10",
-                      )}
-                      style={{ clipPath: "polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))" }}
-                      placeholder="Tech Lead opportunity / Collaboration / etc."
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-mono-accent text-[9px] uppercase tracking-widest text-muted-foreground/60">Message *</label>
-                    <textarea
-                      required
-                      rows={6}
-                      value={form.message}
-                      onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
-                      className={cn(
-                        "resize-none border bg-background/60 px-3 py-2.5 font-mono-accent text-[11px] text-foreground",
-                        "placeholder:text-muted-foreground/40 focus:outline-none transition-colors",
-                        "border-white/10 focus:border-primary/50 dark:border-white/10",
-                      )}
-                      style={{ clipPath: "polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))" }}
-                      placeholder="Tell me about the role, project, or opportunity..."
-                    />
-                  </div>
-                  {status === "error" && (
-                    <div className="flex items-center gap-2 text-destructive">
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                      <p className="font-mono-accent text-[9px] uppercase tracking-wider">Failed to send — please try emailing directly.</p>
-                    </div>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={status === "loading"}
-                    className="flex items-center justify-center gap-2 border border-primary/40 bg-primary/10 px-6 py-3.5 font-mono-accent text-[10px] uppercase tracking-widest text-primary hover:border-primary/70 hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
-                    style={{ clipPath: "polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))" }}
-                  >
-                    {status === "loading" ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
-                    {status === "loading" ? "Sending..." : "Send Message"}
-                  </button>
-                </form>
-              )}
-            </div>
-          </motion.div>
+                <div
+                  key={item.label}
+                  className="flex items-center gap-4 rounded-2xl border border-[#172034]/10 bg-[#fffaf0]/68 p-4"
+                >
+                  {content}
+                </div>
+              );
+            })}
 
+            <a
+              href={CONTACT_DETAILS.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-14 items-center justify-center gap-3 rounded-2xl border border-emerald-700/25 bg-emerald-700/[0.08] px-5 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-emerald-800 transition-colors hover:bg-emerald-700/[0.13]"
+            >
+              <WhatsAppIcon className="h-5 w-5" />
+              Chat on WhatsApp
+            </a>
+          </motion.aside>
+
+          <motion.div
+            initial={shouldReduce ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: shouldReduce ? 0 : 0.14 }}
+            className="rounded-[2rem] border border-[#172034]/10 bg-[#fffaf0]/76 p-6 shadow-[0_32px_80px_rgba(94,65,37,0.1)] backdrop-blur-xl sm:p-9"
+          >
+            {status === "success" ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex min-h-[34rem] flex-col items-center justify-center text-center"
+              >
+                <span className="grid h-16 w-16 place-items-center rounded-full bg-emerald-700/[0.1] text-emerald-700">
+                  <CheckCircle className="h-7 w-7" />
+                </span>
+                <h2 className="mt-6 text-3xl font-semibold tracking-[-0.04em]">
+                  Message sent.
+                </h2>
+                <p className="mt-3 text-sm text-[#263249]/60">
+                  Thanks—I&apos;ll get back to you within 48 hours.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <label className="flex flex-col gap-2 text-sm font-semibold">
+                    Name *
+                    <input
+                      required
+                      name="name"
+                      autoComplete="name"
+                      maxLength={80}
+                      value={form.name}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          name: event.target.value,
+                        }))
+                      }
+                      className={FIELD_CLASS}
+                      placeholder="Your name"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-2 text-sm font-semibold">
+                    Email *
+                    <input
+                      required
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      maxLength={254}
+                      value={form.email}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          email: event.target.value,
+                        }))
+                      }
+                      className={FIELD_CLASS}
+                      placeholder="you@company.com"
+                    />
+                  </label>
+                </div>
+
+                <label className="flex flex-col gap-2 text-sm font-semibold">
+                  Subject
+                  <input
+                    name="subject"
+                    maxLength={120}
+                    value={form.subject}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        subject: event.target.value,
+                      }))
+                    }
+                    className={FIELD_CLASS}
+                    placeholder="What would you like to discuss?"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-2 text-sm font-semibold">
+                  Message *
+                  <textarea
+                    required
+                    name="message"
+                    maxLength={5000}
+                    rows={8}
+                    value={form.message}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        message: event.target.value,
+                      }))
+                    }
+                    className={`${FIELD_CLASS} resize-none`}
+                    placeholder="A little context about the role, product, or problem..."
+                  />
+                </label>
+
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="website">Website</label>
+                  <input
+                    id="website"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={form.website}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        website: event.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                {status === "error" && (
+                  <div role="alert" className="flex items-center gap-2 text-red-700">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <p className="text-sm">
+                      I couldn&apos;t send that. Please try again or email me
+                      directly.
+                    </p>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={status === "loading"}
+                  className="studio-action studio-action-primary w-full disabled:cursor-not-allowed disabled:opacity-55"
+                >
+                  {status === "loading" ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send className="h-4 w-4" />
+                  )}
+                  {status === "loading" ? "Sending…" : "Send message"}
+                </button>
+              </form>
+            )}
+          </motion.div>
         </div>
       </div>
-    </SectionWrapper>
-  );
-}
-
-function ContactRow({ item }: { item: { icon: React.ElementType; label: string; value: string; color: string } }) {
-  return (
-    <>
-      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ background: `linear-gradient(90deg, ${item.color}08, transparent)` }} />
-      <div className="absolute bottom-0 left-0 right-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ background: item.color, boxShadow: `0 0 8px ${item.color}` }} />
-      <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center border transition-colors duration-300"
-        style={{
-          borderColor: item.color + "30",
-          background: item.color + "10",
-          clipPath: "polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px))",
-        }}
-      >
-        <item.icon className="h-4 w-4" style={{ color: item.color }} />
-      </div>
-      <div className="relative z-10 min-w-0 flex-1">
-        <p className="font-mono-accent text-[9px] uppercase tracking-widest text-muted-foreground/60 mb-0.5">{item.label}</p>
-        <p className="text-sm font-medium text-foreground transition-colors duration-200 truncate">{item.value}</p>
-      </div>
-      <div className="relative z-10 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-        style={{ color: item.color }}>
-        <span className="font-mono-accent text-[10px]">&#8594;</span>
-      </div>
-    </>
+    </section>
   );
 }

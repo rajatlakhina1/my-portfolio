@@ -1,40 +1,32 @@
-import dynamic from "next/dynamic";
-import { Suspense } from "react";
 import HeroSection from "@/components/sections/HeroSection";
-import BlogSection from "@/components/sections/BlogSection";
+import AboutSection from "@/components/sections/AboutSection";
+import ExperienceSection from "@/components/sections/ExperienceSection";
+import ExpertiseSection from "@/components/sections/ExpertiseSection";
+import GithubProjectsSection from "@/components/sections/GithubProjectsSection";
+import MediumArticlesSection from "@/components/sections/MediumArticlesSection";
+import StoryFinaleSection from "@/components/sections/StoryFinaleSection";
+import StoryProgress from "@/components/story/StoryProgress";
+import { getLatestGithubProjects } from "@/lib/github-projects";
+import { getMediumArticles } from "@/lib/medium";
 
-const AboutSection        = dynamic(() => import("@/components/sections/AboutSection"));
-const TimelineSection     = dynamic(() => import("@/components/sections/TimelineSection"));
-const SkillsSection       = dynamic(() => import("@/components/sections/SkillsSection"));
-const ProjectsSection     = dynamic(() => import("@/components/sections/ProjectsSection"));
-const TestimonialsSection = dynamic(() => import("@/components/sections/TestimonialsSection"));
+export const revalidate = 3600;
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [projects, articles] = await Promise.all([
+    getLatestGithubProjects(),
+    getMediumArticles(),
+  ]);
+
   return (
     <>
+      <StoryProgress />
       <HeroSection />
-
-      <Suspense fallback={null}>
-        <AboutSection />
-      </Suspense>
-
-      <Suspense fallback={null}>
-        <TimelineSection />
-      </Suspense>
-
-      <Suspense fallback={null}>
-        <SkillsSection />
-      </Suspense>
-
-      <Suspense fallback={null}>
-        <ProjectsSection />
-      </Suspense>
-
-      <Suspense fallback={null}>
-        <TestimonialsSection />
-      </Suspense>
-
-      <BlogSection />
+      <AboutSection />
+      <ExperienceSection />
+      <ExpertiseSection />
+      <GithubProjectsSection projects={projects} />
+      <MediumArticlesSection articles={articles} />
+      <StoryFinaleSection />
     </>
   );
 }

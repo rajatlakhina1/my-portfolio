@@ -21,7 +21,7 @@ const C_LINE: Record<string, string>   = { primary: "bg-primary/30", secondary: 
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.12 } } };
 const item = {
   hidden: { opacity: 0, x: -24, filter: "blur(6px)" },
-  show:   { opacity: 1, x: 0,   filter: "blur(0px)", transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
+  show:   { opacity: 1, x: 0,   filter: "blur(0px)", transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const } },
 };
 
 export default function TimelineSection() {

@@ -1,106 +1,88 @@
-import { BookOpen } from "lucide-react"
-import { getAllPosts, type Post } from "@/lib/posts"
-import BlogGrid from "@/components/sections/BlogGrid"
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, BookOpen, Clock3 } from "lucide-react";
+import Reveal from "@/components/story/Reveal";
+import { getMediumArticles } from "@/lib/medium";
 
-export const revalidate = 3600
+export const revalidate = 3600;
 
-async function getGithubPosts(): Promise<Post[]> {
-  try {
-    const token = process.env.GITHUB_TOKEN
-    const repo  = process.env.GITHUB_BLOG_REPO ?? "rajatslakhina/AI-Knowledge"
-    const headers: Record<string, string> = { Accept: "application/vnd.github.v3+json" }
-    if (token) headers.Authorization = `Bearer ${token}`
-
-    const candidatePaths = ["posts", "articles", "blog", ""]
-    let mdFiles: { name: string; download_url: string }[] = []
-
-    for (const path of candidatePaths) {
-      const url = `https://api.github.com/repos/${repo}/contents${path ? `/${path}` : ""}`
-      const res = await fetch(url, { headers, next: { revalidate: 3600 } })
-      if (!res.ok) continue
-      const data = await res.json() as { name: string; download_url: string; type: string }[]
-      if (!Array.isArray(data)) continue
-      const found = data.filter(f => f.type === "file" && f.name.endsWith(".md"))
-      if (found.length > 0) { mdFiles = found; break }
-    }
-
-    if (mdFiles.length === 0) return []
-
-    const posts = await Promise.all(
-      mdFiles.slice(0, 12).map(async (f) => {
-        const base = f.name.replace(/\.md$/, "")
-        const parts = base.split("--")
-        let category: string, slug: string
-        if (parts.length >= 2) {
-          category = parts[0]
-          slug = parts.slice(1).join("--")
-        } else {
-          category = "ai"
-          slug = base
-        }
-        let title = slug.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase())
-        let excerpt = ""
-        let readTime = "5 min read"
-        try {
-          const raw = await fetch(f.download_url, { next: { revalidate: 3600 } })
-          if (raw.ok) {
-            const text = await raw.text()
-            const h1 = text.match(/^#\s+(.+)$/m)
-            if (h1) title = h1[1].trim().replace(/^(article|chapter|part|section)\s+\d+:\s*/i, "")
-            const words = text.split(/\s+/).length
-            readTime = `${Math.max(1, Math.round(words / 200))} min read`
-            const lines = text.split("\n")
-            for (const line of lines) {
-              const t = line.trim()
-              if (t && !t.startsWith("#") && !t.startsWith("!") && !t.startsWith(">") && !t.startsWith("\`\`\`") && t.length > 40) {
-                excerpt = t.replace(/[*_`[\]]/g, "").slice(0, 200)
-                break
-              }
-            }
-          }
-        } catch { /* keep filename-derived values */ }
-        return { slug, category, title, date: "", readTime, excerpt, content: "" }
-      })
-    )
-    return posts
-  } catch {
-    return []
-  }
-}
+export const metadata: Metadata = {
+  title: "Writing",
+  description:
+    "Read Rajat Lakhina’s latest Medium articles about Swift, iOS architecture, AI engineering, code review, and technical leadership.",
+};
 
 export default async function BlogPage() {
-  const [githubPosts, staticPosts] = await Promise.all([
-    getGithubPosts(),
-    Promise.resolve(getAllPosts()),
-  ])
-  const staticSlugs = new Set(staticPosts.map(p => p.slug))
-  const merged = [
-    ...githubPosts.filter(p => !staticSlugs.has(p.slug)),
-    ...staticPosts,
-  ]
+  const articles = await getMediumArticles();
 
   return (
-    <div className="relative min-h-screen py-24">
-      <div className="absolute inset-0 bg-grid-fine pointer-events-none opacity-30" />
-      <div className="relative z-10 container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 flex items-center gap-3">
-          <div className="flex items-center gap-2 border border-primary/25 bg-primary/8 px-3 py-1"
-            style={{ clipPath: "polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))" }}>
-            <BookOpen className="h-3 w-3 text-primary" />
-            <span className="font-mono-accent text-[10px] tracking-[0.22em] text-primary uppercase font-semibold">blog.feed</span>
-          </div>
-          <div className="h-px flex-1 max-w-[120px] bg-gradient-to-r from-primary/40 to-transparent" />
+    <div className="relative min-h-screen bg-[#07152f] px-4 pb-24 pt-32 text-white sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1180px]">
+        <Reveal>
+          <Link
+            href="/#writing"
+            className="inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.22em] text-muted-foreground transition-colors hover:text-primary"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Return to portfolio
+          </Link>
+          <p className="mt-12 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.32em] text-primary">
+            <BookOpen className="h-4 w-4" />
+            Writing · Published on Medium
+          </p>
+          <h1 className="mt-6 max-w-4xl text-balance text-5xl font-bold leading-[0.95] tracking-[-0.065em] sm:text-7xl lg:text-8xl">
+            Notes on the{" "}
+            <span className="story-gradient-text font-serif italic">
+              work.
+            </span>
+          </h1>
+          <p className="mt-7 max-w-2xl text-pretty text-base leading-8 text-muted-foreground sm:text-lg">
+            Swift, mobile systems, AI engineering, and the leadership decisions
+            that decide whether ambitious software survives contact with
+            reality.
+          </p>
+        </Reveal>
+
+        <div className="mt-16 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+          {articles.map((article, index) => (
+            <Reveal key={article.slug} delay={Math.min(index * 0.035, 0.2)}>
+              <article className="group grid gap-6 py-8 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:py-10">
+                <span className="font-mono text-[10px] text-primary/65">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div>
+                  <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[8px] uppercase tracking-[0.19em] text-muted-foreground/60">
+                    <time dateTime={article.publishedAt}>
+                      {new Intl.DateTimeFormat("en", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      }).format(new Date(article.publishedAt))}
+                    </time>
+                    <span className="flex items-center gap-1.5">
+                      <Clock3 className="h-3 w-3 text-primary" />
+                      {article.readingMinutes} min read
+                    </span>
+                  </div>
+                  <h2 className="max-w-3xl text-balance text-2xl font-semibold leading-tight tracking-[-0.035em] text-foreground transition-colors group-hover:text-primary sm:text-3xl">
+                    {article.title}
+                  </h2>
+                  <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
+                    {article.excerpt}
+                  </p>
+                </div>
+                <Link
+                  href={`/articles/${article.slug}`}
+                  aria-label={`Read ${article.title}`}
+                  className="grid h-11 w-11 place-items-center border border-white/10 text-muted-foreground transition-all group-hover:border-primary/50 group-hover:text-primary"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </article>
+            </Reveal>
+          ))}
         </div>
-        <h1 className="mb-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
-          AI &amp;{" "}
-          <span className="text-gradient">Engineering</span>{" "}
-          Blog
-        </h1>
-        <p className="mb-12 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Thoughts on AI-first development, iOS architecture, building mobile platforms, and growing as a tech leader.
-        </p>
-        <BlogGrid posts={merged} />
       </div>
     </div>
-  )
+  );
 }

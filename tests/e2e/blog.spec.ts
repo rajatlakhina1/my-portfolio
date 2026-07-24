@@ -1,15 +1,36 @@
-import { test, expect } from '@playwright/test'
+import { expect, test } from "@playwright/test";
 
-test('blog page loads without error', async ({ page }) => {
-  await page.goto('/blog')
-  await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 10000 })
-  await expect(page.locator('text=Something went wrong')).not.toBeVisible()
-})
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    window.sessionStorage.setItem("rajat-story-entered", "true");
+  });
+});
 
-test('blog page has no JavaScript errors on load', async ({ page }) => {
-  const errors: string[] = []
-  page.on('pageerror', e => errors.push(e.message))
-  await page.goto('/blog')
-  await page.waitForTimeout(2000)
-  expect(errors.filter(e => !e.includes('hydration'))).toHaveLength(0)
-})
+test("makes current Medium writing readable inside the site", async ({ page }) => {
+  await page.goto("/blog");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: /notes on the work/i }),
+  ).toBeVisible();
+
+  const articleLinks = page.locator('a[aria-label^="Read "]');
+  expect(await articleLinks.count()).toBeGreaterThanOrEqual(5);
+  await articleLinks.first().click();
+  await expect(page).toHaveURL(/\/articles\//, { timeout: 20_000 });
+
+  await expect(page.locator("article h1")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".medium-content")).toContainText(/\S{20,}/);
+  await expect(
+    page.getByRole("link", { name: /open original article/i }),
+  ).toHaveAttribute("href", /^https:\/\/medium\.com\//);
+});
+
+test("loads without uncaught JavaScript errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/blog");
+  await page.waitForLoadState("networkidle");
+
+  expect(errors).toEqual([]);
+});

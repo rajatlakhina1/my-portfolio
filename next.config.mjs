@@ -2,33 +2,51 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  turbopack: {
+    root: process.cwd(),
+  },
   images: {
-    formats: ['image/webp', 'image/avif'],
+    formats: ["image/webp", "image/avif"],
   },
   async headers() {
+    const securityHeaders = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "X-XSS-Protection", value: "0" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+      { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+      { key: "Origin-Agent-Cluster", value: "?1" },
+      {
+        key: "Permissions-Policy",
+        value:
+          "accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), usb=()",
+      },
+      {
+        key: "Strict-Transport-Security",
+        value: "max-age=63072000; includeSubDomains; preload",
+      },
+    ];
+
     return [
       {
-        source: '/(.*)',
+        source: "/(.*)",
+        headers: securityHeaders,
+      },
+      {
+        source: "/resume.pdf",
         headers: [
-          { key: 'X-Frame-Options',        value: 'SAMEORIGIN' },
-          { key: 'X-Content-Type-Options',  value: 'nosniff' },
-          { key: 'Referrer-Policy',         value: 'strict-origin-when-cross-origin' },
-          { key: 'X-DNS-Prefetch-Control',  value: 'on' },
-          { key: 'Permissions-Policy',      value: 'camera=(), microphone=(), geolocation=()' },
+          { key: "Content-Type", value: "application/pdf" },
           {
-            key: 'Content-Security-Policy',
-            value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.vercel-insights.com https://*.vercel-analytics.com; frame-src 'self'; frame-ancestors 'self';",
+            key: "Content-Disposition",
+            value: 'inline; filename="Rajat_Lakhina_iOS_Tech_Lead.pdf"',
           },
+          { key: "Cache-Control", value: "public, max-age=3600, must-revalidate" },
         ],
       },
-      // Allow resume PDF to render inline in our own viewer
       {
-        source: '/resume.pdf',
-        headers: [
-          { key: 'Content-Type',        value: 'application/pdf' },
-          { key: 'Content-Disposition', value: 'inline; filename="RajatLakhina_CV.pdf"' },
-          { key: 'X-Frame-Options',     value: 'SAMEORIGIN' },
-        ],
+        source: "/api/(.*)",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
       },
     ];
   },

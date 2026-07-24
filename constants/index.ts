@@ -4,23 +4,23 @@ export const RESUME_URL = "/resume.pdf"
 
 export const CONTACT_DETAILS = {
   email:    "rajat.s.lakhina@gmail.com",
-  phone:    "+91-98100-00000",
+  phone:    "+91-9499109991",
   location: "Gurugram, Haryana, India",
-  linkedin: "https://www.linkedin.com/in/rajatlakhina",
-  medium:   "https://medium.com/@rajatlakhina",
-  whatsapp: "https://wa.me/919810000000",
+  linkedin: "https://www.linkedin.com/in/rajat-s-lakhina-952785107",
+  medium:   "https://medium.com/@er.rajatlakhina",
+  whatsapp: "https://wa.me/919499109991",
 } as const
 
 export const NAV_LINKS = [
-  { href: "/",        name: "Home"    },
-  { href: "/blog",    name: "Blog"    },
-  { href: "/resources", name: "Resources" },
-  { href: "/contact",   name: "Contact"   },
+  { href: "/#about",      name: "About" },
+  { href: "/#experience", name: "Experience" },
+  { href: "/#work",       name: "Work" },
+  { href: "/blog",       name: "Writing" },
 ] as const
 
 export const SOCIAL_LINKS = [
-  { href: "https://linkedin.com/in/rajatlakhina", label: "LinkedIn" },
-  { href: "https://github.com/rajatlakhina",      label: "GitHub"   },
+  { href: "https://linkedin.com/in/rajat-s-lakhina-952785107", label: "LinkedIn" },
+  { href: "https://github.com/rajatslakhina",                    label: "GitHub"   },
 ] as const
 
 
